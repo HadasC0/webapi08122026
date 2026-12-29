@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const userModel = require('../models/user');// ייבוא של המודל של המוצרים
 const bcrypt = require('bcrypt');
+const jwt=require('jsonwebtoken');
 const saltRounds = 10;
 
 
@@ -58,6 +59,24 @@ module.exports = {
 
         })
 
+    },
+    login: (req, res) => {
+        const user = req.body.user;
+        const pass = req.body.pass;
+        userModel.findOne({ user: user }).then((data) => {
+            if (!data)
+                return res.status(401).json({ msg: 'wrong user/pass' });
+
+            const hashPass = data.pass; // או data.hashPass אם זה השם במודל
+            const status = bcrypt.compareSync(pass, hashPass);
+            if (!status)
+                return res.status(401).json({ msg: 'wrong user/pass' });
+
+            const token = jwt.sign({ uid: data.userid, user: user }, process.env.JWT_SECRET, { expiresIn: '1h' });
+            return res.status(200).json({ msg: 'connected successfully', token: token });
+        }).catch((err) => {
+            return res.status(500).json({ msg: err.message });
+        });
     }
 
 };

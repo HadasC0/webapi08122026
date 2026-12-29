@@ -1,4 +1,5 @@
 const express = require('express'); // ספרייה
+const auth=require('./api/v1/middlewares/auth');
 const app = express(); // יצירת אובייקט האפליקציה
 const productRouter = require('./api/v1/routes/product');
 const userRouter = require('./api/v1/routes/user');
@@ -27,6 +28,9 @@ app.use((req, res, next) => {
     }
     return res.status(403).json({ msg: 'Not Authorized' });
 });
+
+app.use(auth);
+app.use('/product',auth, productRouter);
 
 app.use('/product', productRouter); // שילוב הראוטר של המוצרים באפליקציה ראשית של המערכת
 app.use('/user', userRouter);
